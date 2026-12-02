@@ -49,7 +49,7 @@ draw();
 """
 components.html(BANNER, height=120)
 
-st.title("DuoPlay Web")
+st.title("DuoPlay")
 st.caption("Audio and video player by Emmanuel Duodu. Your files stay in your browser session and are not saved.")
 
 # ------------------------------------------------------------------ state
