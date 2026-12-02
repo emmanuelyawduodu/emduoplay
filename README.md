@@ -1,6 +1,6 @@
 # DuoPlay
 
-!\[DuoPlay ](assets/duoplay.png)
+!\[DuoPlay](assets/duoplay-img.png)
 
 Browser version of DuoPlay (Streamlit). Upload audio/video and play it in the page.
 
