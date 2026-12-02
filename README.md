@@ -1,6 +1,6 @@
 # DuoPlay
 
-!\[emduoplay](assets/duoplay-img.png)
+![emduoplay](https://raw.githubusercontent.com/emmanuelyawduodu/emduoplay/main/assets/duoplay-img.png)
 
 Browser version of DuoPlay (Streamlit). Upload audio/video and play it in the page.
 
