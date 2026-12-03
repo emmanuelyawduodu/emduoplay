@@ -167,7 +167,7 @@ select{background:var(--bg3);color:var(--tx);border:1px solid var(--ln);border-r
    <button class="ib" data-ic="fs" data-a="fs" title="Fullscreen (F)"></button>
   </div>
  </div>
- <div id="status"><span id="st">Ready</span><span>Built by <b>Emmanuel Duodu</b> · DuoPlay Web</span></div>
+ <div id="status"><span id="st">Ready</span><span>Built by <b>Emmanuel Duodu</b> · DuoPlay</span></div>
  <div class="modal" id="mEq"><div class="card"><h3>Equalizer</h3>
   <div class="row"><label>Bass</label><input type="range" id="eb" min="-12" max="12" value="0"><span id="ebv">0 dB</span></div>
   <div class="row"><label>Mid</label><input type="range" id="em" min="-12" max="12" value="0"><span id="emv">0 dB</span></div>
