@@ -1,6 +1,7 @@
-# DuoPlay Web
+# DuoPlay 
 
-A VLC-style media player for the browser, built with Streamlit by Emmanuel Duodu.
+![DuoPlay](assets/duoplay-img.png)
+DuoPlay media player for the browser, built with Streamlit by Emmanuel Duodu.
 
 Features: playlist with search, drag and drop, folder loading, seek bar with time preview, volume up to 200%, speed control, shuffle and repeat (off, all, one), A-B loop, 3-band equalizer, three audio visualizations, subtitles (.srt/.vtt), video snapshots, sleep timer, fullscreen, keyboard shortcuts and a menu bar.
 
