@@ -1,5 +1,5 @@
 """DuoPlay Web - Emmanuel Duodu
-A VLC-style media player for the browser, built with Streamlit.
+A desktop-style media player for the browser, built with Streamlit.
 The player runs entirely in the visitor's browser: files are opened with the browser's file picker or drag and drop,
 played from local memory, and never uploaded to the server (so there is no Streamlit upload size limit).
 """
@@ -54,7 +54,7 @@ video{width:100%;height:100%;object-fit:contain;background:#000;display:none}
 #bigplay{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.7);pointer-events:none;transition:.35s}
 #bigplay.go{opacity:1;transform:scale(1.15);transition:0s}
 #bigplay svg{width:42px;height:42px;fill:#fff}
-#toast{position:absolute;left:14px;top:12px;background:#000c;border:1px solid var(--ln);padding:7px 12px;border-radius:7px;opacity:0;transition:.25s;pointer-events:none;z-index:6}
+#toast{position:absolute;left:14px;top:12px;background:#000c;color:#fff;border:1px solid var(--ln);padding:7px 12px;border-radius:7px;opacity:0;transition:.25s;pointer-events:none;z-index:6}
 #toast.on{opacity:1}
 #drop{position:absolute;inset:8px;border:2px dashed var(--o);border-radius:12px;background:#ff880018;display:none;align-items:center;justify-content:center;font-size:20px;color:var(--o2);z-index:50}
 #side{width:280px;background:var(--bg2);border-left:1px solid var(--ln);display:flex;flex-direction:column}
@@ -82,7 +82,7 @@ input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;margin-top:-4.5px;box-shadow:0 0 0 3px #ff880055}
 input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
 .mk{position:absolute;top:2px;width:3px;height:14px;background:#4cc2ff;border-radius:2px;display:none;pointer-events:none}
-#tip{position:absolute;bottom:22px;background:#000d;padding:2px 7px;border-radius:5px;font-size:11px;display:none;pointer-events:none;transform:translateX(-50%)}
+#tip{position:absolute;bottom:22px;background:#000d;color:#fff;padding:2px 7px;border-radius:5px;font-size:11px;display:none;pointer-events:none;transform:translateX(-50%)}
 #btns{display:flex;align-items:center;gap:4px;margin-top:6px}
 .ib{width:34px;height:34px;border-radius:8px;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
 .ib svg{width:20px;height:20px;fill:#cfcfd8}.ib:hover{background:var(--bg3)}.ib:hover svg{fill:var(--o2)}
@@ -105,9 +105,21 @@ select{background:var(--bg3);color:var(--tx);border:1px solid var(--ln);border-r
 .card p{color:var(--mu);line-height:1.6;margin:6px 0}.card .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 #list::-webkit-scrollbar{width:8px}#list::-webkit-scrollbar-thumb{background:#34343c;border-radius:4px}
 @media(max-width:700px){#side{position:absolute;right:0;top:62px;bottom:120px;width:240px;z-index:20}#vol,#volp{display:none}}
+:root.light{--bg:#f4f4f7;--bg2:#ffffff;--bg3:#e9e9ef;--ln:#d5d5de;--tx:#18181c;--mu:#6b6b78;--o:#ec7a00}
+.light #titlebar,.light #ctrl{background:linear-gradient(#ffffff,#ececf1)}
+.light #status{background:#ececf1}
+.light .dd,.light .card{background:#ffffff}
+.light .dd,.light .card{box-shadow:0 14px 40px #0003}
+.light .ib:not(.big) svg{fill:#3a3a44}
+.light .ib:not(.big):hover svg{fill:var(--o)}
+.light #stagewrap{background:#f1f1f5}
+.light video{background:#000}
+.light #splash{background:radial-gradient(circle at 50% 42%,#ffe2bd,#f4f4f7 65%)}
+.light #list::-webkit-scrollbar-thumb{background:#c9c9d3}
+.light .modal{background:#fffb}
 </style></head><body>
 <div id="player">
- <div id="titlebar"><svg class="logo" viewBox="0 0 64 64"><use href="#cone"/></svg><span class="ttl">Duo<b>Play</b></span><span id="now">DuoPlay media player</span><div class="dots"><i></i><i></i><i></i></div></div>
+ <div id="titlebar"><svg class="logo" viewBox="0 0 64 64"><use href="#cone"/></svg><span class="ttl">Duo<b>Play</b></span><span id="now">DuoPlay media player</span><button class="ib" id="theme" data-a="theme" title="Light / dark (T)" style="width:28px;height:28px"></button><div class="dots"><i></i><i></i><i></i></div></div>
  <div id="menubar">
   <div class="mb"><button>Media</button><div class="dd">
    <div data-a="open">Open File(s)…<span>O</span></div><div data-a="folder">Open Folder…</div><hr><div data-a="clear">Clear playlist</div></div></div>
@@ -120,7 +132,7 @@ select{background:var(--bg3);color:var(--tx);border:1px solid var(--ln);border-r
   <div class="mb"><button>Video</button><div class="dd">
    <div data-a="fs">Fullscreen<span>F</span></div><div data-a="snap">Take snapshot<span>S</span></div><div data-a="sub">Add subtitle file…</div><div data-a="nosub">Remove subtitles</div></div></div>
   <div class="mb"><button>View</button><div class="dd">
-   <div data-a="pl">Playlist<span>L</span></div></div></div>
+   <div data-a="pl">Playlist<span>L</span></div><div data-a="theme">Light / dark theme<span>T</span></div></div></div>
   <div class="mb"><button>Help</button><div class="dd">
    <div data-a="keys">Keyboard shortcuts</div><div data-a="about">About DuoPlay</div></div></div>
  </div>
@@ -161,8 +173,8 @@ select{background:var(--bg3);color:var(--tx);border:1px solid var(--ln);border-r
   <div class="row"><label>Mid</label><input type="range" id="em" min="-12" max="12" value="0"><span id="emv">0 dB</span></div>
   <div class="row"><label>Treble</label><input type="range" id="et" min="-12" max="12" value="0"><span id="etv">0 dB</span></div>
   <div class="acts"><button class="btn" data-p="0,0,0">Flat</button><button class="btn" data-p="8,0,-2">Bass boost</button><button class="btn" data-p="-2,4,3">Vocal</button><button class="btn" data-p="-3,0,8">Treble boost</button><button class="btn pri" data-close>Done</button></div></div></div>
- <div class="modal" id="mAbout"><div class="card"><h3>DuoPlay Web</h3><p>A browser media player with playlist, equalizer, visualizer, subtitles, A–B loop and snapshots.</p><p><b style="color:var(--o2)">Built by Emmanuel Duodu</b><br>Python · Streamlit · Web Audio API</p><p>Files never leave your device; they are played from your browser's memory.</p><div class="acts"><button class="btn pri" data-close>Close</button></div></div></div>
- <div class="modal" id="mKeys"><div class="card"><h3>Keyboard shortcuts</h3><p>Space play/pause · ←/→ seek 5 s · Shift+←/→ 30 s<br>↑/↓ volume · M mute · F fullscreen · N/P next/previous<br>[ / ] speed · B A–B loop · S snapshot · E equalizer<br>L playlist · V visualization · R repeat · H shuffle</p><div class="acts"><button class="btn pri" data-close>Close</button></div></div></div>
+ <div class="modal" id="mAbout"><div class="card"><h3>DuoPlay Web</h3><p>A browser media player with playlist, equalizer, visualizer, subtitles, A–B loop, snapshots and a light/dark theme.</p><p><b style="color:var(--o2)">Built by Emmanuel Duodu</b><br>Python · Streamlit · Web Audio API</p><p>Files never leave your device; they are played from your browser's memory.</p><div class="acts"><button class="btn pri" data-close>Close</button></div></div></div>
+ <div class="modal" id="mKeys"><div class="card"><h3>Keyboard shortcuts</h3><p>Space play/pause · ←/→ seek 5 s · Shift+←/→ 30 s<br>↑/↓ volume · M mute · F fullscreen · N/P next/previous<br>[ / ] speed · B A–B loop · S snapshot · E equalizer<br>L playlist · V visualization · R repeat · H shuffle · T theme</p><div class="acts"><button class="btn pri" data-close>Close</button></div></div></div>
  <div id="splash"><svg viewBox="0 0 64 64"><use href="#cone"/></svg><h1>DuoPlay</h1><p>Built by Emmanuel Duodu</p></div>
 </div>
 <svg width="0" height="0" style="position:absolute"><defs><g id="cone">
@@ -181,14 +193,16 @@ repeat:'M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z',vol:'M3
 mute:'M16.5 12A4.5 4.5 0 0014 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0021 12c0-4.28-3-7.86-7-8.77v2.06c2.9.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a9 9 0 003.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
 fs:'M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z',cam:'M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM9 2L7.2 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2h-3.2L15 2H9z',
 pl:'M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z',eq:'M10 20h4V4h-4v16zm-6 0h4v-8H4v8zM16 9v11h4V9h-4z',music:'M12 3v10.55A4 4 0 1014 17V7h4V3h-6z',film:'M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V4h-4z'};
+IC.moon='M12 3a9 9 0 109 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 01-4.4 2.26 5.4 5.4 0 01-5.4-5.4c0-1.81.89-3.42 2.26-4.4A9.4 9.4 0 0012 3z';
+IC.sun='M12 7a5 5 0 100 10 5 5 0 000-10zM2 13h2v-2H2v2zm18 0h2v-2h-2v2zM11 2v2h2V2h-2zm0 18v2h2v-2h-2zM5.99 4.58L4.58 5.99l1.41 1.42 1.42-1.42-1.42-1.41zm12.02 12.01l-1.42 1.42 1.42 1.41 1.41-1.41-1.41-1.42zM18.01 7.41l1.41-1.42-1.41-1.41-1.42 1.41 1.42 1.42zM5.99 19.42l1.42-1.41-1.42-1.42-1.41 1.42 1.41 1.41z';
 const svg=(k,c)=>'<svg viewBox="0 0 24 24"'+(c?' class="'+c+'"':'')+'><path d="'+IC[k]+'"/></svg>';
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',svg(b.dataset.ic)));
 const VEXT=/\.(mp4|m4v|webm|mov|ogv|mkv)$/i, AEXT=/\.(mp3|wav|ogg|oga|flac|m4a|aac|opus)$/i;
 let list=[],cur=-1,shuffle=false,rep=0,abA=null,abB=null,vizMode=0,sleepT=null,filter='',drag=false,subUrl=[];
+const isLight=()=>document.documentElement.classList.contains('light');
 const fmt=s=>{if(!isFinite(s))return'0:00';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1500)}
 function status(t){$('st').textContent=t}
-/* ---------- audio graph ---------- */
 let ac,an,gain,fb,fm,ft,freq;
 function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitAudioContext)();const s=ac.createMediaElementSource(v);
  fb=ac.createBiquadFilter();fb.type='lowshelf';fb.frequency.value=120;fm=ac.createBiquadFilter();fm.type='peaking';fm.frequency.value=1000;fm.Q.value=.8;ft=ac.createBiquadFilter();ft.type='highshelf';ft.frequency.value=6000;
@@ -196,7 +210,6 @@ function initAudio(){if(ac)return;try{ac=new(window.AudioContext||window.webkitA
  s.connect(fb);fb.connect(fm);fm.connect(ft);ft.connect(gain);gain.connect(an);an.connect(ac.destination);setVol()}catch(e){ac=null}}
 function setVol(){const p=+$('vol').value;$('volp').textContent=p+'%';$('vol').style.setProperty('--p',p/2+'%');if(gain){gain.gain.value=v.muted?0:p/100;v.volume=1}else v.volume=Math.min(1,p/100);
  $('mu').innerHTML=svg(v.muted||p==0?'mute':'vol')}
-/* ---------- playlist ---------- */
 function addFiles(files){const arr=[...files].filter(f=>VEXT.test(f.name)||AEXT.test(f.name)||/^(audio|video)\//.test(f.type));
  if(!arr.length){toast('No playable audio or video files found');return}
  arr.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
@@ -220,9 +233,9 @@ function nextIdx(d){if(!list.length)return-1;if(shuffle&&list.length>1){let r;do
 function setPP(){const p=!v.paused&&!v.ended;$('pp').innerHTML=svg(p?'pause':'play');$('bp').setAttribute('d',IC[p?'pause':'play'])}
 function toggle(){if(cur<0){if(list.length)play(0);else $('fi').click();return}initAudio();if(ac&&ac.state==='suspended')ac.resume();v.paused?v.play():v.pause();bump()}
 function bump(){const b=$('bigplay');b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(()=>b.classList.remove('go'),60)}
-v.onplay=v.onpause=v.onended=setPP;
+v.onplay=v.onpause=setPP;
 v.onended=()=>{setPP();if(rep==2){v.currentTime=0;v.play();return}const n=nextIdx(1);if(n>=0)play(n);else status('Playlist finished')};
-v.onerror=()=>{if(cur<0)return;toast("Your browser can't play this format");status('Unsupported format: '+list[cur].name);}
+v.onerror=()=>{if(cur<0)return;toast("Your browser can't play this format");status('Unsupported format: '+list[cur].name)};
 v.onloadedmetadata=()=>{const it=list[cur];if(!it)return;it.dur=v.duration;$('dur').textContent=fmt(v.duration);const r=it.isV&&v.videoWidth?v.videoWidth+'×'+v.videoHeight+' · ':'';status(r+(it.isV?'Video':'Audio')+' · '+(it.size/1048576).toFixed(1)+' MB · Playing');render()};
 v.ontimeupdate=()=>{if(abA!=null&&abB!=null&&v.currentTime>=abB)v.currentTime=abA;if(!drag&&v.duration){const p=v.currentTime/v.duration*1000;$('seek').value=p;$('seek').style.setProperty('--p',p/10+'%')}$('cur').textContent=fmt(v.currentTime)};
 $('seek').oninput=e=>{drag=true;const p=e.target.value;e.target.style.setProperty('--p',p/10+'%');if(v.duration)$('cur').textContent=fmt(v.duration*p/1000)};
@@ -239,7 +252,6 @@ function fs(){const p=$('player');if(document.fullscreenElement){document.exitFu
 function clearSubs(){v.querySelectorAll('track').forEach(t=>t.remove());subUrl.forEach(u=>URL.revokeObjectURL(u));subUrl=[]}
 function addSub(f){const r=new FileReader();r.onload=()=>{let t=String(r.result);if(!/^WEBVTT/.test(t))t='WEBVTT\n\n'+t.replace(/\r/g,'').replace(/(\d+:\d+:\d+),(\d+)/g,'$1.$2');
  const u=URL.createObjectURL(new Blob([t],{type:'text/vtt'}));subUrl.push(u);const tr=document.createElement('track');tr.kind='subtitles';tr.label=f.name;tr.src=u;tr.default=true;v.appendChild(tr);setTimeout(()=>{if(v.textTracks[0])v.textTracks[0].mode='showing'},100);toast('Subtitles loaded')};r.readAsText(f)}
-/* ---------- actions ---------- */
 function setEq(b,m,t){$('eb').value=b;$('em').value=m;$('et').value=t;eqApply()}
 function eqApply(){initAudio();const b=+$('eb').value,m=+$('em').value,t=+$('et').value;$('ebv').textContent=b+' dB';$('emv').textContent=m+' dB';$('etv').textContent=t+' dB';if(fb){fb.gain.value=b;fm.gain.value=m;ft.gain.value=t}}
 ['eb','em','et'].forEach(i=>$(i).oninput=eqApply);
@@ -247,6 +259,7 @@ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>setEq(...b.datase
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.modal').classList.remove('on'));
 document.querySelectorAll('.modal').forEach(m=>m.onclick=e=>{if(e.target===m)m.classList.remove('on')});
 function sleep(min){clearTimeout(sleepT);if(!min){toast('Sleep timer off');return}sleepT=setTimeout(()=>{v.pause();toast('Sleep timer: paused')},min*60000);toast('Pausing in '+min+' min')}
+function setTheme(light){document.documentElement.classList.toggle('light',light);$('theme').innerHTML=svg(light?'moon':'sun');try{localStorage.setItem('duoplay-theme',light?'light':'dark')}catch(e){}}
 function act(a){switch(a){
  case'open':$('fi').click();break;case'folder':$('fd').click();break;
  case'clear':list.forEach(i=>URL.revokeObjectURL(i.url));list=[];cur=-1;v.removeAttribute('src');v.load();stopUi();render();$('dur').textContent=$('cur').textContent='0:00';$('seek').value=0;$('seek').style.setProperty('--p','0%');break;
@@ -261,8 +274,9 @@ function act(a){switch(a){
  case'eq':$('mEq').classList.add('on');break;case'mute':v.muted=!v.muted;setVol();toast(v.muted?'Muted':'Unmuted');break;
  case'vizmode':vizMode=(vizMode+1)%3;toast(['Spectrum bars','Circular spectrum','Waveform'][vizMode]);break;
  case'fs':fs();break;case'snap':snap();break;case'sub':$('fs_').click();break;case'nosub':clearSubs();toast('Subtitles removed');break;
+ case'theme':setTheme(!isLight());toast(isLight()?'Light theme':'Dark theme');break;
  case'pl':$('side').classList.toggle('hide');break;case'keys':$('mKeys').classList.add('on');break;case'about':$('mAbout').classList.add('on');break}}
-document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{act(b.dataset.a);document.querySelectorAll('.mb.open').forEach(m=>m.classList.remove('open'))}));
+document.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();act(b.dataset.a);document.querySelectorAll('.mb.open').forEach(m=>m.classList.remove('open'))}));
 document.querySelectorAll('.mb>button').forEach(b=>b.onclick=e=>{e.stopPropagation();const m=b.parentNode,o=m.classList.contains('open');document.querySelectorAll('.mb.open').forEach(x=>x.classList.remove('open'));if(!o)m.classList.add('open')});
 document.addEventListener('click',()=>document.querySelectorAll('.mb.open').forEach(m=>m.classList.remove('open')));
 $('fi').onchange=e=>{addFiles(e.target.files);e.target.value=''};$('fd').onchange=e=>{addFiles(e.target.files);e.target.value=''};
@@ -270,35 +284,33 @@ $('fs_').onchange=e=>{if(e.target.files[0])addSub(e.target.files[0]);e.target.va
 $('q').oninput=e=>{filter=e.target.value.toLowerCase();render()};
 $('stagewrap').onclick=e=>{if(e.target.closest('#toast'))return;toggle()};$('stagewrap').ondblclick=fs;
 cv.addEventListener('click',()=>{if(cur>=0&&!list[cur].isV)vizMode=(vizMode+1)%3});
-/* drag and drop */
 let dc=0;addEventListener('dragenter',e=>{e.preventDefault();dc++;$('drop').style.display='flex'});addEventListener('dragleave',e=>{dc--;if(dc<=0){dc=0;$('drop').style.display='none'}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();dc=0;$('drop').style.display='none';if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
-/* keyboard */
 addEventListener('keydown',e=>{if(e.target.id==='q'||e.ctrlKey||e.metaKey)return;const k=e.key;let h=true;
  if(k===' '||k==='k')toggle();else if(k==='ArrowRight')v.currentTime+=e.shiftKey?30:5;else if(k==='ArrowLeft')v.currentTime-=e.shiftKey?30:5;
  else if(k==='ArrowUp'){$('vol').value=Math.min(200,+$('vol').value+5);setVol()}else if(k==='ArrowDown'){$('vol').value=Math.max(0,+$('vol').value-5);setVol()}
- else{const m={m:'mute',f:'fs',n:'next',p:'prev',s:'snap',e:'eq',l:'pl',v:'vizmode',r:'repeat',h:'shuffle',b:'ab',o:'open','[':'slower',']':'faster'}[k.toLowerCase()];if(m)act(m);else h=false}
+ else{const m={m:'mute',f:'fs',n:'next',p:'prev',s:'snap',e:'eq',l:'pl',v:'vizmode',r:'repeat',h:'shuffle',b:'ab',t:'theme',o:'open','[':'slower',']':'faster'}[k.toLowerCase()];if(m)act(m);else h=false}
  if(h)e.preventDefault()});
 if('mediaSession'in navigator){[['play',()=>v.play()],['pause',()=>v.pause()],['nexttrack',()=>act('next')],['previoustrack',()=>act('prev')]].forEach(([a,f])=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}})}
-/* ---------- visualizer ---------- */
 let T=0,W=0,H=0;
 function fit(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
 new ResizeObserver(fit).observe($('stagewrap'));fit();
 function frame(){T+=.016;g.clearRect(0,0,W,H);
  const showViz=cur>=0&&!list[cur].isV;
- if(showViz){g.fillStyle='#0b0b0e';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,'#2a160055');gr.addColorStop(1,'#00000000');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ if(showViz){const L=isLight();g.fillStyle=L?'#f1f1f5':'#0b0b0e';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(W/2,H/2,10,W/2,H/2,Math.max(W,H)*.7);gr.addColorStop(0,L?'#ffb04d33':'#2a160055');gr.addColorStop(1,'#00000000');g.fillStyle=gr;g.fillRect(0,0,W,H);
   const playing=!v.paused;let n=64,d=new Uint8Array(n),wv=null;
   if(an&&playing){an.getByteFrequencyData(freq);for(let i=0;i<n;i++)d[i]=freq[Math.floor(i*.75)+1];if(vizMode==2){wv=new Uint8Array(an.fftSize);an.getByteTimeDomainData(wv)}}
   else for(let i=0;i<n;i++)d[i]=playing?0:12+8*Math.sin(T*2+i*.4);
-  if(vizMode==0){const bw=W/n;for(let i=0;i<n;i++){const h=Math.max(3,d[i]/255*H*.7);const gg=g.createLinearGradient(0,H,0,H-h);gg.addColorStop(0,'#ff8800');gg.addColorStop(1,'#ffd08a');g.fillStyle=gg;g.fillRect(i*bw+2,H-h-26,bw-4,h);g.fillStyle='#ffffff18';g.fillRect(i*bw+2,H-26+3,bw-4,Math.min(h*.25,30))}}
+  if(vizMode==0){const bw=W/n;for(let i=0;i<n;i++){const h=Math.max(3,d[i]/255*H*.7);const gg=g.createLinearGradient(0,H,0,H-h);gg.addColorStop(0,'#ff8800');gg.addColorStop(1,L?'#ffb04d':'#ffd08a');g.fillStyle=gg;g.fillRect(i*bw+2,H-h-26,bw-4,h);g.fillStyle=L?'#00000012':'#ffffff18';g.fillRect(i*bw+2,H-26+3,bw-4,Math.min(h*.25,30))}}
   else if(vizMode==1){const cx=W/2,cy=H/2,r0=Math.min(W,H)*.18;let bass=0;for(let i=0;i<8;i++)bass+=d[i];bass/=8*255;
-   g.save();g.translate(cx,cy);g.rotate(T*.15);for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832,val=d[i<n?i:2*n-1-i]/255,l=6+val*Math.min(W,H)*.28;g.strokeStyle='hsl('+(28+val*20)+',100%,'+(50+val*25)+'%)';g.lineWidth=2.4;g.beginPath();g.moveTo(Math.cos(a)*(r0+bass*14),Math.sin(a)*(r0+bass*14));g.lineTo(Math.cos(a)*(r0+bass*14+l),Math.sin(a)*(r0+bass*14+l));g.stroke()}g.restore();
+   g.save();g.translate(cx,cy);g.rotate(T*.15);for(let i=0;i<n*2;i++){const a=i/(n*2)*6.2832,val=d[i<n?i:2*n-1-i]/255,l=6+val*Math.min(W,H)*.28;g.strokeStyle='hsl('+(28+val*20)+',100%,'+((L?45:50)+val*(L?10:25))+'%)';g.lineWidth=2.4;g.beginPath();g.moveTo(Math.cos(a)*(r0+bass*14),Math.sin(a)*(r0+bass*14));g.lineTo(Math.cos(a)*(r0+bass*14+l),Math.sin(a)*(r0+bass*14+l));g.stroke()}g.restore();
    g.save();g.translate(cx,cy);const s=(r0*1.25+bass*22)/32;g.scale(s,s);g.translate(-32,-32);g.fillStyle='#ff8800';g.beginPath();g.moveTo(32,6);g.lineTo(58,56);g.quadraticCurveTo(32,62,6,56);g.closePath();g.fill();g.fillStyle='#fff';g.fillRect(23,26,18,7);g.fillRect(17,40,30,7);g.restore()}
   else{g.strokeStyle='#ff8800';g.lineWidth=2.5;g.shadowColor='#ff8800';g.shadowBlur=14;g.beginPath();for(let i=0;i<W;i+=3){const k=Math.floor(i/W*(wv?wv.length:64));const y=H/2+(wv?(wv[k]-128)/128*H*.38:Math.sin(i*.02+T*2)*10);i?g.lineTo(i,y):g.moveTo(i,y)}g.stroke();g.shadowBlur=0}
-  g.fillStyle='#ffffff99';g.font='600 15px Inter,Arial';g.textAlign='center';g.fillText(list[cur].name,W/2,26)}
+  g.fillStyle=L?'#00000099':'#ffffff99';g.font='600 15px Inter,Arial';g.textAlign='center';g.fillText(list[cur].name,W/2,26)}
  requestAnimationFrame(frame)}
 frame();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state==='suspended'&&!v.paused)ac.resume()});
+let saved=null;try{saved=localStorage.getItem('duoplay-theme')}catch(e){}setTheme(saved==='light');
 setVol();render();setPP();setTimeout(()=>$('splash').classList.add('out'),1700);setTimeout(()=>$('splash').remove(),3000);
 </script></body></html>'''
 
