@@ -1,4 +1,4 @@
-"""DuoPlay Web - Emmanuel Duodu
+"""DuoPlay - Emmanuel Duodu
 A desktop-style media player for the browser, built with Streamlit.
 The player runs entirely in the visitor's browser: files are opened with the browser's file picker or drag and drop,
 played from local memory, and never uploaded to the server (so there is no Streamlit upload size limit).
